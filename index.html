@@ -162,6 +162,11 @@ document.addEventListener("change",async function(ev){var t=ev.target;if(t.datas
 document.addEventListener("input",function(ev){if(ev.target.id==="srch"){H.q=ev.target.value;var p=ev.target.selectionStart;draw();var i=$("srch");i.focus();i.setSelectionRange(p,p)}});
 
 if(CODE)guestInit();else hostInit();
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
 </script>
 </body>
 </html>
