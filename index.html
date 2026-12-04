@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2c5f2d">
+<link rel="manifest" href="/manifest.webmanifest">
+<script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("/sw.js")})</script>
+<title>Mialiko Online</title>
+<style>
+:root{--bg:#f6f8f3;--card:#fff;--tx:#1d2a1f;--mut:#667366;--pri:#2c5f2d;--pri2:#e4efe1;--bd:#dde5da;--ok:#2c7a3f;--no:#b3392f;--mb:#b9770e}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#121a14;--card:#1b261e;--tx:#e8efe8;--mut:#9aab9b;--pri:#6fbf73;--pri2:#223427;--bd:#2d3c31;--ok:#6fbf73;--no:#e07a70;--mb:#e0a84f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:80px;padding-top:env(safe-area-inset-top,0px)}
+header{position:sticky;top:0;background:#2c5f2d;color:#fff;padding:12px 16px;z-index:5;display:flex;justify-content:space-between;align-items:center}
+header b{font-size:19px}header small{opacity:.9}
+main{padding:14px;max-width:640px;margin:auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+h2{font-size:17px;margin:0 0 10px}h1{font-size:22px;margin:0 0 4px}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
+textarea{min-height:90px}
+button{font:inherit;border:0;border-radius:10px;padding:10px 14px;background:#2c5f2d;color:#fff;font-weight:600;cursor:pointer}
+button.s{background:var(--pri2);color:var(--pri)}button.d{background:transparent;color:var(--no);padding:6px}
+button.big{width:100%;padding:14px;margin-top:8px;font-size:17px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--bd);display:flex;padding-bottom:env(safe-area-inset-bottom,0px);z-index:6}
+nav button{flex:1;background:none;color:var(--mut);border-radius:0;padding:10px 2px;font-size:12px}
+nav button.on{color:var(--pri)}nav span{display:block;font-size:20px}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;background:var(--pri2);color:var(--pri)}
+.y{color:var(--ok)}.n{color:var(--no)}.m{color:var(--mb)}
+.stat{text-align:center}.stat b{font-size:26px;display:block}.stat small{color:var(--mut)}
+.bar{height:10px;border-radius:9px;background:var(--pri2);overflow:hidden}.bar i{display:block;height:100%;background:#2c5f2d}
+.gst{border-top:1px solid var(--bd);padding:10px 0}.gst:first-child{border:0}
+.mut{color:var(--mut);font-size:13px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}.ov .card{width:100%;max-width:340px;text-align:center;margin:0}
+.qb{background:#fff;padding:14px;border-radius:12px;display:inline-block}.qb img,.qb canvas{display:block}
+.hero{text-align:center;padding:10px 0}.hero .em{font-size:44px}
+</style>
+</head>
+<body>
+<header><div><b>Mialiko</b> <small>Online</small></div><div id="hr"></div></header>
+<main id="app"><div class="card">Inapakia...</div></main>
+<nav id="nav" style="display:none"></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+var SB_URL="https://hpsaahiuadvrbzwjxala.supabase.co";
+var SB_KEY="sb_publishable_8_Ay6Ed4BJoVDqy8OaQ5JA_fhuYFRd-";
+var sb=supabase.createClient(SB_URL,SB_KEY);
+var A=document.getElementById("app");
+var CODE=(new URLSearchParams(location.search).get("c")||"").trim().toUpperCase();
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function $(i){return document.getElementById(i)}
+function v(i){return ($(i)||{}).value||""}
+function money(n){return Number(n||0).toLocaleString("en-US")}
+function uid(n){var c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r="";for(var i=0;i<n;i++)r+=c[Math.floor(Math.random()*c.length)];return r}
+function phone(p){p=String(p||"").replace(/[^0-9]/g,"");if(p.indexOf("0")===0)p="255"+p.slice(1);return p}
+function copy(t){try{navigator.clipboard.writeText(t);alert("Imenakiliwa ✔")}catch(x){prompt("Nakili hapa:",t)}}
+var RS={pending:["Haijajibiwa",""],yes:["Atahudhuria","y"],no:["Hatahudhuria","n"],maybe:["Sina uhakika","m"]};
+
+/* ================= UKURASA WA MGENI (RSVP) ================= */
+var D=null;
+async function guestInit(){
+ document.title="Mwaliko — Mialiko";
+ var r=await sb.rpc("get_invite",{p_code:CODE});
+ if(r.error||!r.data||!r.data.length){A.innerHTML='<div class="card hero"><div class="em">😕</div><h2>Mwaliko haukupatikana</h2><div class="mut">Angalia link uliyotumiwa au wasiliana na mwenyeji wako.</div></div>';return}
+ D=r.data[0];drawGuest()}
+function drawGuest(){
+ var st=RS[D.rsvp]||RS.pending;
+ A.innerHTML='<div class="card hero"><div class="em">💌</div><div class="mut">Mpendwa</div><h1>'+esc(D.guest_name)+'</h1><div class="mut">Unakaribishwa '+esc(D.event_type||"sherehe")+'</div></div>'+
+ '<div class="card"><h2>'+esc(D.event_name)+'</h2><div>📅 '+esc(D.event_date||"")+(D.event_time?" saa "+esc(D.event_time):"")+'</div><div>📍 '+esc(D.place||"")+'</div>'+(D.note?'<div class="mut" style="margin-top:6px">'+esc(D.note)+'</div>':'')+'<div class="mut" style="margin-top:6px">Mwenyeji: '+esc(D.host||"")+'</div></div>'+
+ '<div class="card"><h2>Utahudhuria?</h2>'+(D.rsvp!=="pending"?'<div style="margin-bottom:6px">Jibu lako la sasa: <span class="pill '+st[1]+'">'+st[0]+'</span> <span class="mut">(unaweza kubadilisha)</span></div>':'')+
+ '<button class="big" data-a="r" data-v="yes">✅ Nitahudhuria</button><button class="big s" data-a="r" data-v="maybe">🤔 Sina uhakika</button><button class="big s" data-a="r" data-v="no">❌ Sitahudhuria</button></div>'+
+ '<div class="card"><div class="mut">Msimbo wako wa kuingilia: <b>'+esc(CODE)+'</b></div><br><button class="s" data-a="gqr" style="width:100%">Onyesha QR yangu</button></div>'}
+async function sendRsvp(x){var r=await sb.rpc("submit_rsvp",{p_code:CODE,p_response:x});if(r.error){alert("Hitilafu: "+r.error.message);return}D.rsvp=x;drawGuest();alert("Asante! Jibu lako limetumwa ✔")}
+
+/* ================= MWENYEJI ================= */
+var H={user:null,events:[],cur:null,guests:[],tab:"gu",q:""};
+function E(){return H.events.filter(function(e){return e.id===H.cur})[0]}
+function G(id){return H.guests.filter(function(g){return g.id===id})[0]}
+function link(g){return location.origin+location.pathname+"?c="+g.code}
+function invite(e,g){return "Habari "+g.name+"! 🎉\nUnakaribishwa "+(e.event_type||"sherehe")+": "+e.name+".\n📅 "+(e.event_date||"")+(e.event_time?" saa "+e.event_time:"")+"\n📍 "+(e.place||"")+(e.note?"\n"+e.note:"")+"\n\nTafadhali jibu hapa (sekunde 5):\n"+link(g)+"\n\n— "+(e.host||"Mwenyeji")}
+function remind(e,g){var b=(+g.pledge||0)-(+g.paid||0);return "Habari "+g.name+", ni ukumbusho wa "+e.name+" ("+(e.event_date||"")+", "+(e.place||"")+")."+(b>0?" Ahadi yako ni TSh "+money(g.pledge)+", kiasi kilichobaki ni TSh "+money(b)+". Asante kwa ushirikiano.":" Tunakusubiri!")+" — "+(e.host||"Mwenyeji")}
+function stats(){var s={t:H.guests.length,pending:0,yes:0,no:0,maybe:0,pl:0,pd:0,in:0};H.guests.forEach(function(g){s[g.rsvp]++;s.pl+=+g.pledge||0;s.pd+=+g.paid||0;if(g.checked_in_at)s.in++});return s}
+
+async function hostInit(){
+ var s=await sb.auth.getSession();H.user=s.data.session?s.data.session.user:null;
+ sb.auth.onAuthStateChange(function(ev,ss){var u=ss?ss.user:null;if((u&&u.id)!==(H.user&&H.user.id)){H.user=u;if(u)loadEv();else{H.events=[];H.guests=[];H.cur=null;draw()}}});
+ if(H.user)await loadEv();else draw();
+ setInterval(function(){var a=document.activeElement;if(H.user&&H.cur&&!document.getElementById("ov")&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))loadG(true)},15000)}
+async function loadEv(){var r=await sb.from("events").select("*").order("created_at",{ascending:false});if(r.error){alert(r.error.message);return}H.events=r.data;if(!E())H.cur=H.events[0]?H.events[0].id:null;await loadG()}
+async function loadG(quiet){if(!H.cur){H.guests=[];draw();return}var r=await sb.from("guests").select("*").eq("event_id",H.cur).order("name");if(r.error){if(!quiet)alert(r.error.message);return}H.guests=r.data;draw()}
+
+function draw(){
+ var e=E();$("hr").innerHTML=H.user?'<small>'+esc(e?e.name:"")+'</small> <button class="d" data-a="out" style="color:#fff">Toka</button>':"";
+ var nav=$("nav");
+ if(!H.user){nav.style.display="none";A.innerHTML=vLogin();return}
+ nav.style.display="flex";
+ var N=[["ev","🎊","Sherehe"],["gu","👥","Wageni"],["db","📊","Takwimu"],["dr","✅","Mlangoni"]];
+ nav.innerHTML=N.map(function(x){return '<button data-a="tab" data-v="'+x[0]+'" class="'+(H.tab===x[0]?"on":"")+'"><span>'+x[1]+'</span>'+x[2]+'</button>'}).join("");
+ var h="";if(H.tab==="ev")h=vEv();else if(!e)h='<div class="card">Anza kwa kuunda sherehe kwenye kichupo cha <b>Sherehe</b>.</div>';else if(H.tab==="gu")h=vGu(e);else if(H.tab==="db")h=vDb();else h=vDr();
+ A.innerHTML=h}
+function vLogin(){return '<div class="card hero"><div class="em">💌</div><h1>Mialiko Online</h1><div class="mut">Mialiko ya kidijitali na RSVP kwa sherehe zako</div></div><div class="card"><h2>Ingia au jisajili</h2><label>Barua pepe</label><input id="em" type="email" autocomplete="email"><label>Nenosiri (angalau herufi 6)</label><input id="pw" type="password" autocomplete="current-password"><div class="row" style="margin-top:12px"><button data-a="login">Ingia</button><button class="s" data-a="signup">Jisajili</button></div></div>'}
+function vEv(){
+ var l=H.events.map(function(e){return '<div class="gst"><div class="row"><div><b>'+esc(e.name)+'</b><div class="mut">'+esc(e.event_type||"")+" · "+esc(e.event_date||"")+" · "+esc(e.place||"")+'</div></div><div style="flex:0 0 auto"><button data-a="open" data-v="'+e.id+'" class="'+(H.cur===e.id?"":"s")+'">'+(H.cur===e.id?"Imechaguliwa":"Fungua")+'</button> <button class="d" data-a="delev" data-v="'+e.id+'">Futa</button></div></div></div>'}).join("");
+ return '<div class="card"><h2>Sherehe zako</h2>'+(l||'<div class="mut">Bado hujaunda sherehe.</div>')+'</div>'+
+ '<div class="card"><h2>Unda sherehe mpya</h2><label>Jina la sherehe</label><input id="f_name" placeholder="Harusi ya Neema na Juma"><div class="g2"><div><label>Aina</label><select id="f_type"><option>Harusi</option><option>Kipaimara</option><option>Uchumba</option><option>Send-off</option><option>Kitchen party</option><option>Birthday</option><option>Warsha</option></select></div><div><label>Tarehe</label><input id="f_date" type="date"></div></div><div class="g2"><div><label>Saa</label><input id="f_time" type="time"></div><div><label>Mwenyeji</label><input id="f_host" placeholder="Familia ya Juma"></div></div><label>Mahali</label><input id="f_place" placeholder="Ukumbi wa..., Morogoro"><label>Maelezo ya ziada</label><input id="f_note" placeholder="Mavazi: kijani na dhahabu"><br><br><button data-a="mkev" style="width:100%">Hifadhi sherehe</button></div>'}
+function vGu(e){
+ var l=H.guests.filter(function(g){return !H.q||(g.name+(g.phone||"")).toLowerCase().indexOf(H.q.toLowerCase())>-1}).map(function(g){var b=(+g.pledge||0)-(+g.paid||0);
+ return '<div class="gst"><div class="row"><div><b>'+esc(g.name)+'</b> <span class="pill '+RS[g.rsvp][1]+'">'+RS[g.rsvp][0]+'</span><div class="mut">'+esc(g.phone||"")+" · Msimbo "+esc(g.code)+'</div>'+(+g.pledge?'<div class="mut">Ahadi TSh '+money(g.pledge)+" · Imelipwa "+money(g.paid)+(b>0?' · <span class="m">Baki '+money(b)+'</span>':' · <span class="y">Imekamilika</span>')+'</div>':'')+'</div><button class="d" data-a="delg" data-v="'+g.id+'" style="flex:0 0 auto">✕</button></div>'+
+ '<div class="row" style="margin-top:6px"><button class="s" data-a="wa" data-v="'+g.id+'">💌 Mwaliko</button><button class="s" data-a="rm" data-v="'+g.id+'">🔔 Kumbusha</button><button class="s" data-a="qr" data-v="'+g.id+'">▣ QR</button></div>'+
+ '<div class="row" style="margin-top:6px"><select data-a="rsvp" data-v="'+g.id+'">'+["pending","yes","no","maybe"].map(function(k){return '<option value="'+k+'"'+(g.rsvp===k?" selected":"")+'>'+RS[k][0]+'</option>'}).join("")+'</select><button class="s" data-a="pay" data-v="'+g.id+'">💰 Malipo</button></div></div>'}).join("");
+ return '<div class="card"><h2>Ongeza mgeni</h2><div class="g2"><div><label>Jina</label><input id="g_n"></div><div><label>Simu</label><input id="g_p" type="tel" placeholder="0712345678"></div></div><label>Ahadi (TSh, si lazima)</label><input id="g_pl" type="number" inputmode="numeric"><br><br><button data-a="addg" style="width:100%">Ongeza</button><label>Au bandika orodha (kila mstari: Jina, Simu, Ahadi)</label><textarea id="g_bulk" placeholder="Asha Juma, 0755111222, 50000&#10;Peter Moshi, 0713222333"></textarea><br><button class="s" data-a="bulk" style="width:100%">Ingiza orodha</button></div>'+
+ '<div class="card"><div class="row"><h2 style="flex:1;margin:0">Wageni ('+H.guests.length+')</h2><button class="s" data-a="ref" style="flex:0 0 auto">↻ Onyesha upya</button></div><div class="mut" style="margin:4px 0 8px">Majibu ya RSVP yanasasishwa yenyewe kila sekunde 15.</div><input id="srch" placeholder="Tafuta mgeni..." value="'+esc(H.q)+'">'+(l||'<div class="mut" style="padding-top:8px">Hakuna wageni bado.</div>')+'</div>'}
+function vDb(){var s=stats(),p=s.t?Math.round((s.t-s.pending)/s.t*100):0,pp=s.pl?Math.round(s.pd/s.pl*100):0;
+ return '<div class="card"><div class="g2"><div class="stat y"><b>'+s.yes+'</b><small>Wanakuja</small></div><div class="stat n"><b>'+s.no+'</b><small>Hawaji</small></div><div class="stat m"><b>'+s.maybe+'</b><small>Hawana uhakika</small></div><div class="stat"><b>'+s.pending+'</b><small>Hawajajibu</small></div></div></div>'+
+ '<div class="card"><h2>Majibu: '+p+'%</h2><div class="bar"><i style="width:'+p+'%"></i></div><div class="mut" style="margin-top:6px">Wageni '+s.t+' jumla</div></div>'+
+ '<div class="card"><h2>Ahadi: '+pp+'%</h2><div class="bar"><i style="width:'+pp+'%"></i></div><div class="mut" style="margin-top:6px">Zimeahidiwa TSh '+money(s.pl)+" · Zimelipwa TSh "+money(s.pd)+" · Baki TSh "+money(s.pl-s.pd)+'</div></div><div class="card"><button class="s" data-a="sum" style="width:100%">Nakili ripoti ya muhtasari</button></div>'}
+function vDr(){var s=stats();
+ return '<div class="card"><h2>Mlangoni siku ya tukio</h2><div class="row"><input id="code" placeholder="Msimbo wa mgeni" style="text-transform:uppercase"><button data-a="chk" style="flex:0 0 auto">Thibitisha</button></div><button class="s" data-a="scan" style="width:100%;margin-top:8px">📷 Changanua QR</button><video id="vid" playsinline muted style="width:100%;border-radius:10px;margin-top:8px;display:none"></video><div id="chr" style="margin-top:10px"></div></div>'+
+ '<div class="card"><h2>Walioingia: '+s.in+" / "+s.t+'</h2>'+H.guests.filter(function(g){return g.checked_in_at}).map(function(g){return '<div class="gst">'+esc(g.name)+' <span class="mut">'+new Date(g.checked_in_at).toTimeString().slice(0,5)+'</span></div>'}).join("")+'</div>'}
+
+function showQR(c,name){var o=document.createElement("div");o.id="ov";o.className="ov";o.innerHTML='<div class="card"><h2>'+esc(name)+'</h2><div class="qb" id="qbox"></div><div style="margin:8px 0"><b>Msimbo: '+esc(c)+'</b></div><button data-a="xqr" style="width:100%">Funga</button></div>';document.body.appendChild(o);try{new QRCode($("qbox"),{text:c,width:220,height:220,correctLevel:QRCode.CorrectLevel.M})}catch(x){$("qbox").textContent="QR haikupakia"}}
+async function checkIn(c){c=c.trim().toUpperCase();var o=$("chr"),g=H.guests.filter(function(z){return z.code===c})[0];
+ if(!g){o.innerHTML='<span class="n"><b>Msimbo haupo kwenye sherehe hii ✕</b></span>';return}
+ if(g.checked_in_at){o.innerHTML='<span class="m"><b>'+esc(g.name)+'</b> tayari aliingia saa '+new Date(g.checked_in_at).toTimeString().slice(0,5)+'</span>';return}
+ var r=await sb.from("guests").update({checked_in_at:new Date().toISOString()}).eq("id",g.id);if(r.error){alert(r.error.message);return}
+ await loadG(true);$("chr")&&($("chr").innerHTML='<span class="y"><b>Karibu '+esc(g.name)+' ✔</b></span>')}
+async function scan(){var o=$("chr"),vd=$("vid");if(!("BarcodeDetector" in window)||!navigator.mediaDevices){o.textContent="Kamera ya QR haipatikani hapa. Andika msimbo mwenyewe.";return}
+ try{var st=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});vd.srcObject=st;vd.style.display="block";await vd.play();var det=new BarcodeDetector({formats:["qr_code"]});var stop=function(){st.getTracks().forEach(function(t){t.stop()});vd.style.display="none"};
+ var loop=async function(){if(!document.body.contains(vd)){stop();return}try{var r=await det.detect(vd);if(r.length){stop();checkIn(r[0].rawValue);return}}catch(x){}setTimeout(loop,300)};loop()}catch(x){o.textContent="Kamera imezuiwa. Andika msimbo mwenyewe."}}
+async function addGuests(rows){if(!rows.length)return;var r=await sb.from("guests").insert(rows.map(function(x){return{event_id:H.cur,name:x[0].trim(),phone:(x[1]||"").trim(),pledge:parseFloat(x[2])||0,code:uid(6)}}));if(r.error){alert(r.error.message);return}await loadG()}
+
+document.addEventListener("click",async function(ev){
+ var t=ev.target.closest("[data-a]");if(!t||t.tagName==="SELECT")return;var a=t.dataset.a,id=t.dataset.v,e=E();
+ if(a==="r"){sendRsvp(id);return}
+ if(a==="gqr"){showQR(CODE,D.guest_name);return}
+ if(a==="xqr"){var o=$("ov");if(o)o.remove();return}
+ try{
+ if(a==="login"||a==="signup"){var em=v("em").trim(),pw=v("pw");if(!em||pw.length<6){alert("Weka barua pepe na nenosiri (angalau herufi 6)");return}
+  var r=a==="login"?await sb.auth.signInWithPassword({email:em,password:pw}):await sb.auth.signUp({email:em,password:pw});
+  if(r.error){alert("Hitilafu: "+r.error.message);return}
+  if(a==="signup"&&!r.data.session){alert("Akaunti imeundwa. Angalia barua pepe yako kuthibitisha, kisha ingia.")}return}
+ if(a==="out"){await sb.auth.signOut();return}
+ if(a==="tab"){H.tab=id;H.q="";draw()}
+ else if(a==="open"){H.cur=id;await loadG()}
+ else if(a==="mkev"){var nm=v("f_name").trim();if(!nm){alert("Weka jina la sherehe");return}var r2=await sb.from("events").insert({name:nm,event_type:v("f_type"),event_date:v("f_date")||null,event_time:v("f_time"),host:v("f_host"),place:v("f_place"),note:v("f_note")}).select().single();if(r2.error){alert(r2.error.message);return}H.cur=r2.data.id;H.tab="gu";await loadEv()}
+ else if(a==="delev"){if(confirm("Futa sherehe hii na wageni wote?")){var r3=await sb.from("events").delete().eq("id",id);if(r3.error){alert(r3.error.message);return}if(H.cur===id)H.cur=null;await loadEv()}}
+ else if(a==="addg"){await addGuests([[v("g_n"),v("g_p"),v("g_pl")]])}
+ else if(a==="bulk"){await addGuests(v("g_bulk").split("\n").map(function(l){return l.split(",")}).filter(function(p){return p[0]&&p[0].trim()}))}
+ else if(a==="delg"){if(confirm("Futa mgeni?")){var r4=await sb.from("guests").delete().eq("id",id);if(r4.error){alert(r4.error.message);return}await loadG()}}
+ else if(a==="ref"){await loadG()}
+ else if(a==="wa"){var g=G(id);if(!g.phone){alert("Weka namba ya simu");return}window.open("https://wa.me/"+phone(g.phone)+"?text="+encodeURIComponent(invite(e,g)),"_blank")}
+ else if(a==="rm"){var g2=G(id);if(!g2.phone){alert("Weka namba ya simu");return}if(confirm("Tuma kwa WhatsApp? (Cancel = SMS)"))window.open("https://wa.me/"+phone(g2.phone)+"?text="+encodeURIComponent(remind(e,g2)),"_blank");else location.href="sms:"+g2.phone+"?body="+encodeURIComponent(remind(e,g2))}
+ else if(a==="qr"){var g3=G(id);showQR(g3.code,g3.name)}
+ else if(a==="pay"){var g4=G(id),x=prompt("Kiasi kilicholipwa sasa (TSh):");if(x&&+x>0){var np=(+g4.paid||0)+ +x,upd={paid:np};if(!+g4.pledge)upd.pledge=np;var r5=await sb.from("guests").update(upd).eq("id",id);if(r5.error){alert(r5.error.message);return}await loadG()}}
+ else if(a==="sum"){var s=stats();copy("RIPOTI: "+e.name+"\nWageni: "+s.t+"\nWanakuja: "+s.yes+"\nHawaji: "+s.no+"\nHawana uhakika: "+s.maybe+"\nHawajajibu: "+s.pending+"\nAhadi: TSh "+money(s.pl)+"\nZimelipwa: TSh "+money(s.pd)+"\nBaki: TSh "+money(s.pl-s.pd))}
+ else if(a==="chk"){await checkIn(v("code"))}
+ else if(a==="scan"){scan()}
+ }catch(x){alert("Hitilafu: "+x.message)}});
+document.addEventListener("change",async function(ev){var t=ev.target;if(t.dataset&&t.dataset.a==="rsvp"){var r=await sb.from("guests").update({rsvp:t.value,responded_at:new Date().toISOString()}).eq("id",t.dataset.v);if(r.error)alert(r.error.message);await loadG()}});
+document.addEventListener("input",function(ev){if(ev.target.id==="srch"){H.q=ev.target.value;var p=ev.target.selectionStart;draw();var i=$("srch");i.focus();i.setSelectionRange(p,p)}});
+
+if(CODE)guestInit();else hostInit();
+</script>
+</body>
+</html>
